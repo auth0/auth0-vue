@@ -6,6 +6,8 @@
 **Added**
 - feat: export NetworkError and TimeoutError from auth0-spa-js [\#801](https://github.com/auth0/auth0-vue/pull/801) ([yogeshchoudhary147](https://github.com/yogeshchoudhary147))
 
+**Note:** this release includes auth0-spa-js 2.31.0, so token request timeouts now throw `TimeoutError` with the message `Timeout`. `NetworkError` and `TimeoutError` both extend `GenericError`, so catch-all `instanceof GenericError` checks now match them.
+
 ## [v2.14.0](https://github.com/auth0/auth0-vue/tree/v2.14.0) (2026-11-17)
 [Full Changelog](https://github.com/auth0/auth0-vue/compare/v2.13.0...v2.14.0)
 
