@@ -1,5 +1,11 @@
 # Change Log
 
+## [v2.15.0](https://github.com/auth0/auth0-vue/tree/v2.15.0) (2026-12-02)
+[Full Changelog](https://github.com/auth0/auth0-vue/compare/v2.14.0...v2.15.0)
+
+**Added**
+- feat: export NetworkError and TimeoutError from auth0-spa-js [\#801](https://github.com/auth0/auth0-vue/pull/801) ([yogeshchoudhary147](https://github.com/yogeshchoudhary147))
+
 ## [v2.14.0](https://github.com/auth0/auth0-vue/tree/v2.14.0) (2026-11-17)
 [Full Changelog](https://github.com/auth0/auth0-vue/compare/v2.13.0...v2.14.0)
 
