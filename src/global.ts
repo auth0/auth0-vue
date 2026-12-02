@@ -7,6 +7,8 @@ export {
   InMemoryCache,
   LocalStorageCache,
   UseDpopNonceError,
+  NetworkError,
+  TimeoutError,
   MfaRequiredError,
   MfaError,
   MfaListAuthenticatorsError,

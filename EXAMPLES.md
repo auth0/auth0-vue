@@ -406,6 +406,41 @@ Once setup returns the SDK's `error` property, you can access that property from
 
 </details>
 
+### Handling network errors
+
+If the request to Auth0's token endpoint fails (for example, the device is offline or a browser extension blocks it), `getAccessTokenSilently` throws a `NetworkError` after retrying. If the request times out, it throws a `TimeoutError` instead. Without refresh tokens, `getAccessTokenSilently` first loads an iframe, which can't detect network failures, so being offline usually gives a `TimeoutError`.
+
+These errors don't mean the user's session is invalid, so show an offline message or retry later instead of asking the user to log in again:
+
+```html
+<script>
+  import { useAuth0, NetworkError, TimeoutError } from '@auth0/auth0-vue';
+
+  export default {
+    setup() {
+      const { getAccessTokenSilently } = useAuth0();
+
+      return {
+        callApi: async () => {
+          try {
+            const token = await getAccessTokenSilently();
+            // call your API
+          } catch (e) {
+            if (e instanceof NetworkError || e instanceof TimeoutError) {
+              // temporary network issue: show an offline message or retry later
+              return;
+            }
+            throw e;
+          }
+        }
+      };
+    }
+  };
+</script>
+```
+
+If the login callback fails this way, the `error` from `useAuth0()` is a `NetworkError` or `TimeoutError`. The login can't be retried, so start a new one once the network is back.
+
 ## Protecting a route
 
 If you are using our Auth0-Vue SDK with [Vue-Router](https://next.router.vuejs.org/), you can protect a route by using the [Navigation Guard](https://next.router.vuejs.org/guide/advanced/navigation-guards.html) provided by the SDK.
