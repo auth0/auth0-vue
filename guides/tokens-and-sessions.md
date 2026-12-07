@@ -61,15 +61,22 @@ const response = await fetch('https://api.example.com/posts', {
 - A `401` from your API usually means the `audience` in the plugin does not match the API identifier.
 - Your API must validate the token (signature, issuer, audience, expiry). The SDK does not do that for you.
 
-To use the SDK in a place that is not a component, such as an Axios interceptor, export the plugin instance and call
-it directly. `useAuth0()` only works inside a component's `setup`
-([EXAMPLES](../EXAMPLES.md#accessing-auth0client-outside-of-a-component), [FAQ 5](../FAQ.md#5-accessing-information-outside-of-the-context-of-a-component)):
+To use the SDK in a place that is not a component, such as an Axios interceptor, call it on the plugin instance.
+`useAuth0()` only works inside a component's `setup`
+([EXAMPLES](../EXAMPLES.md#accessing-auth0client-outside-of-a-component), [FAQ 5](../FAQ.md#5-accessing-information-outside-of-the-context-of-a-component)).
+
+Register the plugin inline, as in the [README](../README.md), unless you need this. Only if you do, move the
+`createAuth0(...)` call into its own module so both `main.ts` and the other code can import it:
 
 ```ts
 // src/auth0.ts
 export const auth0 = createAuth0({ /* ... */ });
 
-// anywhere
+// src/main.ts
+app.use(router);
+app.use(auth0);
+
+// anywhere else
 import { auth0 } from './auth0';
 const token = await auth0.getAccessTokenSilently();
 ```
