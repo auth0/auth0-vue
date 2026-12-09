@@ -30,6 +30,7 @@ setup and the basic login flow are in the [README](./README.md), so this file do
 | Calling `getAccessTokenSilently()` for an API without an `audience` | Set `authorizationParams.audience` in `createAuth0`. A different audience per call needs MRRT ([EXAMPLES](./EXAMPLES.md#multi-resource-refresh-tokens-mrrt)) |
 | Persisting tokens in `localStorage` to survive a refresh | Tokens are kept in memory by default. Read [Tokens and sessions](./guides/tokens-and-sessions.md) before changing `cacheLocation` |
 | Using the SDK from a plain module or an Axios interceptor via `useAuth0()` | `useAuth0()` only works inside a component's `setup`. Export the plugin instance instead ([FAQ 5](./FAQ.md#5-accessing-information-outside-of-the-context-of-a-component)) |
+| Importing `PopupCancelledError`, `PopupTimeoutError` or `PopupOpenError` from `@auth0/auth0-vue` (step-up with `interactiveErrorHandler: 'popup'`) | This package does not re-export them. Import them from `@auth0/auth0-spa-js`, which is a dependency of this package and is always installed with it ([EXAMPLES](./EXAMPLES.md#step-up-authentication)) |
 | Treating the router guard as the security boundary | It only controls navigation in the browser. Authorize data on the server |
 
 ## Guides
