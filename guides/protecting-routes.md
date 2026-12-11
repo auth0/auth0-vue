@@ -8,16 +8,8 @@ page must validate the access token itself.
 
 ## Register the router first
 
-```ts
-const app = createApp(App);
-
-app.use(router); // 1. the router
-app.use(createAuth0({ /* ... */ })); // 2. then the Auth0 plugin
-
-app.mount('#app');
-```
-
-When the plugin is installed it reads `$router` and, after a login callback, calls `router.push(target)`. Install
+Call `app.use(router)` before `app.use(createAuth0({ ... }))`
+(sample in [EXAMPLES.md](../EXAMPLES.md#protecting-a-route)). When the plugin is installed it reads `$router` and, after a login callback, calls `router.push(target)`. Install
 it before the router and there is no router to push to: the SDK then only rewrites the URL, so the address bar changes
 to `/profile` while the app still shows the callback route's view.
 
@@ -58,13 +50,13 @@ const route = useRoute();
 loginWithRedirect({ appState: { target: route.fullPath } });
 ```
 
-The `redirect_uri` you configure is only where Auth0 sends the user to hand back `code` and `state`. It has to be a
-**public** route. If it is protected, there is no user yet when the SDK lands there, the guard starts another
-login, and the app loops ([FAQ 4](../FAQ.md#4-getting-an-infinite-redirect-loop-between-my-application-and-auth0)).
+The `redirect_uri` you configure must be a **public** route. If it is protected, the guard starts another login
+and the app loops ([FAQ 4](../FAQ.md#4-getting-an-infinite-redirect-loop-between-my-application-and-auth0)).
 A loop is not a loading problem and adding `isLoading` checks does not fix it.
 
-If processing the callback fails (for example a state mismatch), the plugin sends the user to `errorPath` (default
-`/`) and exposes the error through `error` from `useAuth0()`. Set `errorPath` to a page that can show it.
+If the check the plugin runs at install fails (processing the login callback, for example a state mismatch, or
+`checkSession()`), and a router is installed, the plugin resets the URL and sends the user to `errorPath` (default
+`/`). The error is exposed through `error` from `useAuth0()`. Set `errorPath` to a page that can show it.
 
 ## Loading and error states
 
