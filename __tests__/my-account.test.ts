@@ -1,5 +1,12 @@
 import { App } from 'vue';
 import { createAuth0 } from '../src/index';
+import type {
+  PasswordAuthenticationMethod,
+  PasswordEnrollmentChallengeOptions,
+  PasswordEnrollmentChallengeResponse,
+  PasswordEnrollmentVerifyOptions,
+  PasswordPolicy
+} from '../src/index';
 import {
   afterEach,
   beforeEach,
@@ -252,6 +259,45 @@ describe('MyAccount API', () => {
       ).resolves.toBeUndefined();
       expect(myAccountDeleteAuthenticationMethodMock).toHaveBeenCalledWith('test-method-id');
     });
+
+    it('should delete a password authentication method', async () => {
+      const plugin = createAuth0({ domain: '', clientId: '' });
+      plugin.install(appMock);
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      await expect(
+        plugin.myAccount.deleteAuthenticationMethod('password|pwd_a1b2c3d4e5f6')
+      ).resolves.toBeUndefined();
+      expect(myAccountDeleteAuthenticationMethodMock).toHaveBeenCalledWith(
+        'password|pwd_a1b2c3d4e5f6'
+      );
+    });
+
+    it('should propagate MyAccountApiError when the password is the last primary method', async () => {
+      const { MyAccountApiError } = await import('@auth0/auth0-spa-js') as any;
+      myAccountDeleteAuthenticationMethodMock.mockRejectedValueOnce(
+        new MyAccountApiError({
+          type: 'https://auth0.com/api-errors/A0E-400-0001',
+          status: 400,
+          title: 'Bad Request',
+          detail: 'Cannot delete last primary authentication method'
+        })
+      );
+
+      const plugin = createAuth0({ domain: '', clientId: '' });
+      plugin.install(appMock);
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      await expect(
+        plugin.myAccount.deleteAuthenticationMethod('password|pwd_a1b2c3d4e5f6')
+      ).rejects.toMatchObject({
+        name: 'MyAccountApiError',
+        status: 400,
+        detail: 'Cannot delete last primary authentication method'
+      });
+    });
   });
 
   describe('enrollmentChallenge', () => {
@@ -266,6 +312,72 @@ describe('MyAccount API', () => {
       expect((challenge as any).id).toBe('test-challenge-id');
       expect((challenge as any).auth_session).toBe('test-auth-session');
       expect(myAccountEnrollmentChallengeMock).toHaveBeenCalledWith({ type: 'totp' });
+    });
+
+    it('should return the password policy for a password challenge', async () => {
+      const policy: PasswordPolicy = {
+        complexity: {
+          min_length: 8,
+          character_types: ['lowercase', 'uppercase', 'number', 'special'],
+          character_type_rule: 'all',
+          identical_characters: 'block',
+          sequential_characters: 'block',
+          max_length_exceeded: 'error'
+        },
+        profile_data: { active: true, blocked_fields: ['name', 'email'] },
+        history: { active: true, size: 5 },
+        dictionary: { active: true, default: 'en_10k' }
+      };
+      const passwordChallenge: PasswordEnrollmentChallengeResponse = {
+        type: 'password',
+        id: 'password|new',
+        location: 'https://example.auth0.com/me/v1/authentication-methods/password%7Cnew',
+        auth_session: 'session-abc',
+        policy
+      };
+      myAccountEnrollmentChallengeMock.mockResolvedValueOnce(passwordChallenge);
+      const options: PasswordEnrollmentChallengeOptions = {
+        type: 'password',
+        connection: 'Username-Password-Authentication',
+        identity_user_id: 'auth0|64e6abc'
+      };
+
+      const plugin = createAuth0({ domain: '', clientId: '' });
+      plugin.install(appMock);
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      const challenge = await plugin.myAccount.enrollmentChallenge(options);
+
+      expect(myAccountEnrollmentChallengeMock).toHaveBeenCalledWith(options);
+      expect(challenge).toEqual(passwordChallenge);
+      // Narrowing on `type` is how TypeScript users reach `policy`
+      expect(challenge.type === 'password' && challenge.policy).toEqual(policy);
+    });
+
+    it('should propagate MyAccountApiError when self-service password changes are disabled', async () => {
+      const { MyAccountApiError } = await import('@auth0/auth0-spa-js') as any;
+      myAccountEnrollmentChallengeMock.mockRejectedValueOnce(
+        new MyAccountApiError({
+          type: 'https://auth0.com/api-errors/A0E-400-0001',
+          status: 400,
+          title: 'Bad Request',
+          detail: 'Self service password updating is disabled'
+        })
+      );
+
+      const plugin = createAuth0({ domain: '', clientId: '' });
+      plugin.install(appMock);
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      await expect(
+        plugin.myAccount.enrollmentChallenge({ type: 'password' })
+      ).rejects.toMatchObject({
+        name: 'MyAccountApiError',
+        status: 400,
+        detail: 'Self service password updating is disabled'
+      });
     });
   });
 
@@ -285,6 +397,66 @@ describe('MyAccount API', () => {
 
       expect((result as any).id).toBe('test-method-id');
       expect(myAccountEnrollmentVerifyMock).toHaveBeenCalled();
+    });
+
+    it('should set the password and return the password authentication method', async () => {
+      const passwordMethod: PasswordAuthenticationMethod = {
+        id: 'password|pwd_a1b2c3d4e5f6',
+        type: 'password',
+        identity_user_id: 'auth0|64e6abc',
+        last_password_reset: '2026-05-11T14:30:00.000Z',
+        created_at: '2025-01-15T10:00:00.000Z',
+        usage: ['primary']
+      };
+      myAccountEnrollmentVerifyMock.mockResolvedValueOnce(passwordMethod);
+      const options: PasswordEnrollmentVerifyOptions = {
+        type: 'password',
+        location: 'https://example.auth0.com/me/v1/authentication-methods/password%7Cnew',
+        auth_session: 'session-abc',
+        new_password: 'SecretPassword123!'
+      };
+
+      const plugin = createAuth0({ domain: '', clientId: '' });
+      plugin.install(appMock);
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      const method = await plugin.myAccount.enrollmentVerify(options);
+
+      expect(myAccountEnrollmentVerifyMock).toHaveBeenCalledWith(options);
+      expect(method).toEqual(passwordMethod);
+    });
+
+    it.each([
+      'Password is too weak',
+      'Password is too common',
+      'Password has previously been used',
+      'Password contains user information',
+      'Invalid or expired session'
+    ])('should propagate MyAccountApiError with detail "%s" when password verify is rejected', async detail => {
+      const { MyAccountApiError } = await import('@auth0/auth0-spa-js') as any;
+      myAccountEnrollmentVerifyMock.mockRejectedValueOnce(
+        new MyAccountApiError({
+          type: 'https://auth0.com/api-errors/A0E-400-0001',
+          status: 400,
+          title: 'Bad Request',
+          detail
+        })
+      );
+
+      const plugin = createAuth0({ domain: '', clientId: '' });
+      plugin.install(appMock);
+
+      await new Promise(resolve => setTimeout(resolve, 0));
+
+      await expect(
+        plugin.myAccount.enrollmentVerify({
+          type: 'password',
+          location: 'https://example.auth0.com/me/v1/authentication-methods/password%7Cnew',
+          auth_session: 'session-abc',
+          new_password: 'weak'
+        })
+      ).rejects.toMatchObject({ name: 'MyAccountApiError', status: 400, detail });
     });
   });
 
