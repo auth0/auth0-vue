@@ -1,5 +1,11 @@
 # Change Log
 
+## [v2.16.0](https://github.com/auth0/auth0-vue/tree/v2.16.0) (2026-12-18)
+[Full Changelog](https://github.com/auth0/auth0-vue/compare/v2.15.0...v2.16.0)
+
+**Added**
+- feat(myaccount): add password management support [\#818](https://github.com/auth0/auth0-vue/pull/818) ([siddhikotak](https://github.com/siddhikotak))
+
 ## [v2.15.0](https://github.com/auth0/auth0-vue/tree/v2.15.0) (2026-12-02)
 [Full Changelog](https://github.com/auth0/auth0-vue/compare/v2.14.0...v2.15.0)
 
