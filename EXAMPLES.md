@@ -3057,6 +3057,10 @@ Users can set a password, change it, or remove it. The same two steps set a firs
           // err.detail says why, e.g. 'Password is too weak' or
           // 'Invalid or expired session'. For a policy failure,
           // err.validation_errors lists the rules the password broke.
+
+          // The auth_session works only once, so get a new one before the
+          // user retries
+          await startPasswordChange();
         }
       };
 
