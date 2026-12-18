@@ -6,6 +6,8 @@
 **Added**
 - feat(myaccount): add password management support [\#818](https://github.com/auth0/auth0-vue/pull/818) ([siddhikotak](https://github.com/siddhikotak))
 
+**Note:** this release includes auth0-spa-js 2.32.0, so an empty, missing or malformed `domain` now throws when the plugin is installed (`app.use(createAuth0(...))`), instead of failing on the first request.
+
 ## [v2.15.0](https://github.com/auth0/auth0-vue/tree/v2.15.0) (2026-12-02)
 [Full Changelog](https://github.com/auth0/auth0-vue/compare/v2.14.0...v2.15.0)
 
