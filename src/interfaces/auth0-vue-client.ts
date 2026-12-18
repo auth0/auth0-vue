@@ -451,6 +451,12 @@ export interface Auth0VueClient {
    * beta functionality for production use. The feature must be enabled for
    * your tenant.
    *
+   * **Note:** Password management is currently in
+   * [Early Access](https://auth0.com/docs/troubleshoot/product-lifecycle/product-release-stages#early-access).
+   * The feature must be enabled for your tenant. Set or change a password with
+   * `enrollmentChallenge()` and `enrollmentVerify()` using `type: 'password'`,
+   * and remove it with `deleteAuthenticationMethod(id)`.
+   *
    * ```js
    * const { myAccount } = useAuth0();
    *
@@ -465,6 +471,11 @@ export interface Auth0VueClient {
    * const challenge = await myAccount.enrollmentChallenge({ type: 'passkey' });
    * const credential = await navigator.credentials.create({ publicKey: challenge.authn_params_public_key });
    * await myAccount.enrollmentVerify({ type: 'passkey', auth_session: challenge.auth_session, location: challenge.location, authn_response: credential });
+   *
+   * // Set or change the user's password
+   * const passwordChallenge = await myAccount.enrollmentChallenge({ type: 'password' });
+   * // passwordChallenge.policy has the connection's password rules
+   * await myAccount.enrollmentVerify({ type: 'password', auth_session: passwordChallenge.auth_session, location: passwordChallenge.location, new_password: newPassword });
    * ```
    */
   myAccount: MyAccountApiClient;
