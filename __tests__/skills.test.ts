@@ -7,6 +7,7 @@
  * keep a stale version without any error, so these tests fail instead. Files
  * are read as TEXT (never imported), so nothing here is pulled into coverage.
  */
+import { describe, expect, it } from '@jest/globals';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { resolve } from 'path';
 
