@@ -24,6 +24,7 @@ auth0-vue/
 ├── cypress/           # Cypress integration tests (local OIDC server — no real tenant required)
 │   └── integration/   # Cypress test specs
 ├── dist/              # Build output — do not edit by hand
+├── skills/            # Agent skills, one folder per feature (e.g. mfa, organizations), each with a SKILL.md
 ├── .github/           # CI workflows and composite actions
 └── tsconfig.json      # TypeScript config (target ES2017, strict mode)
 ```
@@ -39,6 +40,7 @@ auth0-vue/
 - Follow existing code style: single quotes, 80-char line width, no trailing commas (Prettier-enforced)
 - Add unit tests in `__tests__/` for new functionality
 - Update `README.md` and `EXAMPLES.md` in the same PR when changing the public API, configuration options, or supported integration patterns
+- Update the matching `skills/<feature>/SKILL.md` in the same PR when a change alters how a feature that has a skill behaves or is used (API, options, defaults, errors, minimum version) — see [references/docs-update.md](references/docs-update.md)
 - When adding a **new Auth0 API call**, route it through `this._client` in `src/plugin.ts` — do not create a separate HTTP client — so the `auth0Client` identifier (`name: 'auth0-vue'`, `version`) is included in every request's `Auth0-Client` header
 - Keep `src/version.ts` and the `package.json` `"version"` field in sync
 
@@ -122,6 +124,6 @@ See [references/pitfalls.md](references/pitfalls.md) for SDK-specific gotchas ar
 
 ## Docs Update Rules
 
-> A PR that adds or changes public API, configuration options, or integration patterns is **not complete** until `README.md` and `EXAMPLES.md` are updated in the same PR.
+> A PR that adds or changes public API, configuration options, integration patterns, or the behaviour of a feature that has a skill is **not complete** until `README.md`, `EXAMPLES.md` and `skills/` are updated in the same PR.
 
-See [references/docs-update.md](references/docs-update.md) for the tracked docs inventory and code-to-docs mapping. Read before marking a feature PR ready for review.
+See [references/docs-update.md](references/docs-update.md) for the tracked docs inventory and code-to-docs mapping. Read before marking a feature PR ready for review, or when changing a feature that has a skill.
