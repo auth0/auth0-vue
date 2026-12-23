@@ -97,7 +97,11 @@
   },
   "files": [
     "src",
-    "dist"
+    "dist",
+    "guides",
+    "INTEGRATION.md",
+    "EXAMPLES.md",
+    "FAQ.md"
   ],
   "repository": {
     "type": "git",
