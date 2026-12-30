@@ -19,7 +19,7 @@ module.exports = {
   preset: 'ts-jest/presets/default-legacy',
   setupFiles: ['<rootDir>/jest.setup.cjs'],
   transform: {
-    '.*\\.test\\.ts': [
+    '^.+\\.tsx?$': [
       'ts-jest',
       {
         tsconfig: 'tsconfig.test.json'
